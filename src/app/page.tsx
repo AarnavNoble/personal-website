@@ -4,8 +4,8 @@ import { ALBUMS, CAMERA } from "@/lib/photos";
 import { AsciiField } from "@/components/dither/AsciiField";
 import { ColorDither } from "@/components/dither/ColorDither";
 import { CopyEmail } from "@/components/dither/CopyEmail";
-import { FilmStrip, RatingHistogram } from "@/components/dither/FilmStrip";
-import { FILMS, FILM_STATS, LETTERBOXD } from "@/lib/films";
+import { FilmStrip } from "@/components/dither/FilmStrip";
+import { FILMS, LETTERBOXD } from "@/lib/films";
 import { HeroDesk } from "@/components/dither/HeroDesk";
 import { ProjectCover } from "@/components/dither/ProjectCover";
 import { Window } from "@/components/dither/Window";
@@ -18,12 +18,6 @@ const FIELD_PHRASES = [
   "route optimization", "prefill before decode", "kpa panic window", "cuda kernels",
   "gqa attention 1.62x", "clickhouse", "opentelemetry", "sub-500ms voice",
   "interrupt state machine", "kubernetes", "graph neural nets", "waterloo",
-];
-
-const SKILLS = [
-  "Python", "Go", "C/C++", "CUDA", "TypeScript", "PyTorch", "Kubernetes", "Docker",
-  "Terraform", "AWS", "PostgreSQL", "Redis", "ClickHouse", "Prometheus", "OpenTelemetry",
-  "FastAPI", "Next.js", "WebRTC", "Linux",
 ];
 
 const PHOTO_COVERS = ["grand-canyon", "toronto-islands", "san-diego", "hollywood"]
@@ -50,7 +44,7 @@ export default function Home() {
         <div className="wrap hero-inner">
           <div className="hero-meta">
             <p className="label">
-              <span className="sq" aria-hidden="true" />Open to Winter 2027 co&#8209;ops<br />
+              <span className="sq" aria-hidden="true" />Incoming MTS Intern at The Prompting Company<br />
               Computer Engineering, University of Waterloo
             </p>
           </div>
@@ -72,16 +66,23 @@ export default function Home() {
         <HeroDesk photo={cover("lions-head")} scan={cover("grand-canyon")} />
       </section>
 
-      {/* Skills */}
-      <div className="ticker" aria-label="Skills">
-        <div className="ticker-belt">
-          {[0, 1].map((dup) => (
-            <ul key={dup} aria-hidden={dup === 1 || undefined}>
-              {SKILLS.map((s) => <li key={s}>{s}</li>)}
-            </ul>
+      {/* Open source */}
+      <section className="wrap block">
+        <SectionHead title="Open source" href="/work#open-source" label="Contributions" />
+        <ul className="os-grid">
+          {OPEN_SOURCE.map((o) => (
+            <li key={o.project}>
+              <Window tag={`${o.project.split(" ").pop()!.toUpperCase()}.PRS`}>
+                <a href={o.link} target="_blank" rel="noopener" className="os">
+                  <span className="os-stats">{o.role}</span>
+                  <h3>{o.project}</h3>
+                  <p>{o.detail}.</p>
+                </a>
+              </Window>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
 
       {/* Projects */}
       <section className="wrap block">
@@ -121,24 +122,6 @@ export default function Home() {
         </Window>
       </section>
 
-      {/* Open source */}
-      <section className="wrap block">
-        <SectionHead title="Open source" href="/work#open-source" label="Contributions" />
-        <ul className="os-grid">
-          {OPEN_SOURCE.map((o) => (
-            <li key={o.project}>
-              <Window tag={`${o.project.split(" ").pop()!.toUpperCase()}.PRS`}>
-                <a href={o.link} target="_blank" rel="noopener" className="os">
-                  <span className="os-stats">{o.stats}</span>
-                  <h3>{o.project}</h3>
-                  <p>{o.role}. {o.detail}.</p>
-                </a>
-              </Window>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       {/* Photography */}
       <section className="wrap block">
         <div className="block-head">
@@ -165,15 +148,14 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* Films */}
+      {/* Movies */}
       <section className="block">
         <div className="wrap block-head films-head">
           <div>
-            <h2>Films</h2>
+            <h2>Movies</h2>
             <p className="block-sub">Some of my favourite movies, rated on Letterboxd.</p>
           </div>
-          {FILM_STATS && <RatingHistogram stats={FILM_STATS} />}
-          <a href={LETTERBOXD} target="_blank" rel="noopener">Letterboxd</a>
+          <Link href="/movies">All movies</Link>
         </div>
         <FilmStrip films={FILMS} profile={LETTERBOXD} />
       </section>
@@ -184,7 +166,7 @@ export default function Home() {
         <div className="contact-scrim" />
         <div className="wrap contact-inner">
           <h2>Let&rsquo;s build something.</h2>
-          <p>Open to co&#8209;op roles and interesting problems. Email is the fastest way to reach me.</p>
+          <p>Open to co&#8209;op roles and interesting problems.</p>
           <div className="actions">
             <CopyEmail email={LINKS.email} className="pill pill-fill" />
             <a className="pill" href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn</a>

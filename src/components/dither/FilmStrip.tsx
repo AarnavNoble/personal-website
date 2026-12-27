@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import type { Film, FilmStats } from "@/lib/films";
+import type { Film } from "@/lib/films";
 import { ColorDither } from "./ColorDither";
 import { ditherColor } from "./dither";
+import { stars } from "./tags";
 import "./film-strip.css";
-
-const stars = (half: number) => "★".repeat(half >> 1) + (half & 1 ? "½" : "");
 
 function stubDate(iso: string | null) {
   if (!iso) return null;
@@ -116,6 +115,19 @@ function Frame({ film, n, href, hidden }: { film: Film; n: number; href: string;
   );
 }
 
+// The same frames laid out flat, for the movies page. `large` is the top-four row.
+export function PosterGrid({ films, profile, start = 0, large = false }: {
+  films: Film[]; profile: string; start?: number; large?: boolean;
+}) {
+  return (
+    <ol className={large ? "poster-grid poster-grid-large" : "poster-grid"}>
+      {films.map((f, i) => (
+        <Frame key={`${f.title}-${f.year}`} film={f} n={start + i + 1} href={f.uri ?? profile} hidden={false} />
+      ))}
+    </ol>
+  );
+}
+
 // Enough frames that one run is wider than any screen, so the loop never shows a gap.
 const MIN_FRAMES = 16;
 
@@ -140,22 +152,5 @@ export function FilmStrip({ films, profile }: { films: Film[]; profile: string }
         ))}
       </div>
     </div>
-  );
-}
-
-// Half-star rating distribution, drawn as dithered bars.
-export function RatingHistogram({ stats }: { stats: FilmStats }) {
-  const max = Math.max(...stats.histogram, 1);
-  return (
-    <figure className="hist" aria-label={`Rating distribution across ${stats.rated} films`}>
-      <ol>
-        {stats.histogram.map((count, i) => (
-          <li key={i} title={`${stars(i + 1)}: ${count}`}>
-            <span className="hist-bar" style={{ height: `${(count / max) * 100}%` }} />
-            <span className="hist-label">{i % 2 === 1 ? (i + 1) / 2 : ""}</span>
-          </li>
-        ))}
-      </ol>
-    </figure>
   );
 }

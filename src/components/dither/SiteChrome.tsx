@@ -8,6 +8,7 @@ const PAGES = [
   { href: "/projects", label: "Projects" },
   { href: "/work", label: "Experience" },
   { href: "/photos", label: "Photos" },
+  { href: "/movies", label: "Movies" },
 ];
 
 export function SiteNav() {

@@ -23,3 +23,6 @@ export function cover(slug: string) {
 export function anchor(name: string) {
   return name.toLowerCase().replace(/\W+/g, "-");
 }
+
+// Ratings are stored as half-stars, 1–10.
+export const stars = (half: number) => "★".repeat(half >> 1) + (half & 1 ? "½" : "");
