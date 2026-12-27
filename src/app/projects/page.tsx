@@ -49,7 +49,7 @@ export default function Projects() {
             <div className="proj-grid">
               <aside className="proj-side">
                 <h2>{p.name}</h2>
-                <p className="proj-tagline">{p.tagline}</p>
+                <p className="proj-tagline">{p.short}</p>
                 <p className="proj-links">
                   {p.demo && <a href={p.demo} target="_blank" rel="noopener">{p.github ? "Live demo" : "Site"}</a>}
                   {p.github && <a href={p.github} target="_blank" rel="noopener">Source code</a>}

@@ -5,7 +5,16 @@ export const LINKS = {
   resume: "/AarnavNoble-Resume.pdf",
 };
 
-export const EXPERIENCE = [
+type Role = { company: string; detail: string; role: string; period: string; bullets: string[] };
+
+export const EXPERIENCE: Role[] = [
+  {
+    company: "The Prompting Company",
+    detail: "San Francisco, CA",
+    role: "Member of Technical Staff Intern",
+    period: "Jan 2027 – Apr 2027",
+    bullets: [],
+  },
   {
     company: "AethexAI",
     detail: "Voice AI infrastructure · San Francisco, CA",
@@ -47,16 +56,6 @@ export const EXPERIENCE = [
     ],
   },
   {
-    company: "UW Orbital",
-    detail: "Waterloo, Ontario",
-    role: "Firmware & Control Systems Developer",
-    period: "Jan 2024 – Dec 2024",
-    bullets: [
-      "Wrote an LM75BD temperature-sensor driver in C over I2C with real-time over-temp shutdown under FreeRTOS",
-      "Built an STM32 satellite thermal controller in MATLAB/Simulink",
-    ],
-  },
-  {
     company: "Ontario Chamber of Commerce",
     detail: "Toronto, Ontario",
     role: "Software Developer",
@@ -73,8 +72,7 @@ export const OPEN_SOURCE = [
   {
     project: "vLLM AIBrix",
     detail: "vLLM's Kubernetes control plane for LLM serving: routing, autoscaling, KV cache",
-    role: "Top-20 contributor",
-    stats: "15 merged PRs",
+    role: "Top-10 contributor",
     link: "https://github.com/vllm-project/aibrix/pulls?q=is%3Apr+author%3AAarnavNoble",
     color: "#E8A33D",
     tags: ["Go", "Kubernetes", "Redis", "Prometheus"],
@@ -90,13 +88,39 @@ export const OPEN_SOURCE = [
     project: "FastMCP",
     detail: "Python framework for building MCP servers and clients",
     role: "Contributor",
-    stats: "5 PRs in review",
     link: "https://github.com/PrefectHQ/fastmcp/pulls?q=is%3Apr+author%3AAarnavNoble",
     color: "#34d399",
     tags: ["Python", "MCP", "OpenAPI", "JSON Schema"],
     bullets: [
-      "Fixes to OpenAPI-to-tool schema generation: $ref pointers into component schemas, readOnly properties, and shared references",
+      "Fixes to OpenAPI-to-tool schema generation: readOnly properties and shared references",
       "Proxies now pass prompt argument titles and the client's sampling result through unchanged",
+    ],
+  },
+  {
+    project: "e2e",
+    detail: "Testing framework for web, mobile and desktop that mixes precise locators with plain-language steps",
+    role: "Contributor",
+    link: "https://github.com/e2e-inc/e2e/pulls?q=is%3Apr+author%3AAarnavNoble",
+    color: "#60a5fa",
+    tags: ["TypeScript", "AI agents", "Testing"],
+    bullets: [
+      "Stopped Bedrock rate limits being misread as context overflows, which made the agent shrink its history and fail with the wrong error",
+      "Counted step parameters in the agent's observation budget, so steps with large params stay under the input token limit",
+      "Kept binary tool output, and any secrets inside it, out of AI trace files",
+      "Plus fixes to JSON answer parsing and to durations, cache share and code spans in reports",
+    ],
+  },
+  {
+    project: "TraceRoot",
+    detail: "Open-source platform for tracing and improving AI agents",
+    role: "Contributor",
+    link: "https://github.com/traceroot-ai/traceroot/pulls?q=is%3Apr+author%3AAarnavNoble",
+    color: "#f472b6",
+    tags: ["Python", "OpenTelemetry", "LLM observability"],
+    bullets: [
+      "Closed a retention gap that left expired span inputs and outputs readable when a trace's root span never arrived",
+      "Stopped a malformed reasoning-token attribute from hiding a valid count on the same span",
+      "Kept raw exception text, which could expose an internal host, out of browser-facing auth errors",
     ],
   },
 ];
@@ -122,15 +146,14 @@ const PROJECTS_RAW = [
   {
     slug: "roam",
     name: "Roam",
-    short: "Plans a day of travel where a ranker and a solver build the route, not an LLM.",
-    tagline: "AI travel planner where the route is ranked and solved, not written by an LLM: learning-to-rank, route optimization, and a fallback for every upstream.",
+    short: "Plans a day you can actually walk, with places that actually exist.",
     highlights: [
-      "The ranker and solver choose and order real places; the LLM only narrates, on 74% fewer tokens",
-      "Profiling showed 82% of a 41s request waiting on map queries; batching and caching brought repeat requests to 2s",
-      "Keeps serving through LLM and map outages, verified by 36 injected failures across 5 upstream APIs",
+      "A new trip went from 41 seconds to 18, and a repeat takes 2",
+      "Kept working through 36 injected failures across 5 services",
+      "74% fewer tokens, because the model only writes the prose",
     ],
     description:
-      "Give it a city, a starting point, a number of hours, and a list of interests; it returns a day plan with stops ordered and timed. Places come from OpenStreetMap, a LightGBM ranker picks which ones to visit, and an OR-Tools solver decides the order and arrival times. The LLM only writes prose keyed by stop number, which the server joins onto the route, so names, coordinates, and times never pass through model output. Every stage that depends on an outside service has a fallback, and each response lists the ones it used. Reworking the request path took median latency from 40.7 s to 17.7 s on a first request and 2.0 s on a repeat, and a tool-calling agent edits a saved trip in plain language.",
+      "The first thing I decided was that the language model would never make up an address. A ranker picks real places, a solver puts them in order, and the model only writes the description. If the model or the map service goes down, you still get a trip.",
     github: "https://github.com/AarnavNoble/roam",
     demo: "https://aarnavnoble-roam.hf.space/",
     stack: ["Python", "FastAPI", "LightGBM", "OR-Tools", "FAISS", "PostgreSQL", "OpenTelemetry", "sentence-transformers", "Groq", "React Native"],
@@ -138,38 +161,32 @@ const PROJECTS_RAW = [
       {
         step: "RAG Retrieval",
         tech: "FAISS + sentence-transformers",
-        detail:
-          "Wikivoyage and Reddit trip reports for 10 cities, embedded with all-MiniLM-L6-v2 into a FAISS index. Retrieval runs on a worker thread alongside geocoding and the POI fetch, and the request continues without context if it fails.",
+        detail: "Pulls in tips from Wikivoyage and Reddit trip reports.",
       },
       {
         step: "POI Fetch",
         tech: "Overpass API (OpenStreetMap)",
-        detail:
-          "One batched Overpass query covers every category. Mirrors are hedged and each has its own circuit breaker; results are cached in memory for an hour, and a stored copy up to 7 days old is served when every mirror is down. This stage was 82% of request time before the rework.",
+        detail: "Pulls real places from OpenStreetMap, and falls back to a saved copy if every server is down.",
       },
       {
         step: "Preference Ranking",
         tech: "LightGBM LambdaRank",
-        detail:
-          "Scores each place against the traveller's goals using 14 features, trained on 4,785 relevance pairs graded by an LLM judge. In leave-one-city-out evaluation it reaches NDCG@10 of 0.725 against 0.636 for cosine similarity alone on the pool the app actually ranks. CI fails if the model stops beating that baseline.",
+        detail: "Scores each place against what you like. The build fails if it stops beating plain similarity.",
       },
       {
         step: "Route Optimization",
         tech: "OR-Tools",
-        detail:
-          "Each day is solved as an open path from the start location, with a penalty for reaching a stop outside its preferred time of day. Soft windows mean a packed day always has an answer; against the earlier heuristic the solver travels 3.1% less and spends 7.3% less time off-window.",
+        detail: "Finds the best order from where you start, with each stop at a sensible time of day.",
       },
       {
         step: "LLM Writing",
         tech: "Groq · model failover",
-        detail:
-          "Receives the finished route as a numbered list and returns prose keyed by stop number, using 74% fewer tokens than echoing every stop as JSON. If no model answers, the same itinerary is returned with text written from OpenStreetMap tags.",
+        detail: "Describes the finished route. If no model answers, you get plain text and the same trip.",
       },
       {
         step: "Trip Editing",
         tech: "tool-calling agent",
-        detail:
-          "A plain loop with six tools edits a saved trip from a request like \"swap the museum for a park\". Guardrails live in the session, not the prompt: a place can be added only if a search returned it, and the result is saved as a new trip. It passes 14 of 17 eval cases.",
+        detail: "Takes requests like \"swap the museum for a park\", and can only add places it actually found.",
       },
     ],
     sampleOutput: {
@@ -199,16 +216,14 @@ const PROJECTS_RAW = [
   {
     slug: "llm-engine",
     name: "LLM Engine",
-    short: "An LLM inference server written from scratch in C++ and CUDA.",
-    tagline: "LLM inference server written from scratch in C++ and CUDA: paged KV cache, continuous batching, prefix caching, and an OpenAI-compatible streaming API. No PyTorch at runtime.",
+    short: "An LLM inference server I wrote from scratch in C++ and CUDA.",
     highlights: [
-      "Matches PyTorch layer by layer across all 24 layers, on two model architectures",
-      "Continuous batching cuts time to first token 53x over static batching on an A40; paged KV cache lifts slot use from 55% to 99%",
-      "8 hand-written CUDA kernels; profiling put 88% of a decode step in attention, and sharing K/V across GQA groups made it 1.6x faster",
-      "Serves a live view of its own scheduler: requests joining a running batch, shared prefixes, preemption under memory pressure",
+      "First token 53x sooner than static batching on an A40",
+      "KV cache slots 99% used, up from 55%",
+      "8 hand-written CUDA kernels, and no PyTorch at runtime",
     ],
     description:
-      "A small serving engine for Llama-architecture models (Qwen2.5-0.5B, TinyLlama-1.1B) built from the same parts production engines use. Weights are read straight from safetensors, the tokenizer parses tokenizer.json directly, and the CPU forward pass is checked layer by layer against Hugging Face on 22 prompts. The CUDA backend keeps the whole forward pass on the device, with hand-written kernels for embedding, RMSNorm, RoPE, the KV cache write, and paged decode attention, and is gated against the CPU path as its oracle. On an A40, continuous batching cuts time to first token 53x over static batching and prefix caching cuts it 14.4x on a shared system prompt. Every published number names the machine it was measured on, and CI fails if a figure quoted in the docs disagrees with the benchmark data.",
+      "I got tired of using language models without knowing what goes on inside one, so I wrote the server myself, down to the GPU kernels. Every layer had to match PyTorch before I made anything faster. My first rewrite of the attention kernel came out 1.33x slower. After some tuning, it was 1.62x faster.",
     github: "https://github.com/AarnavNoble/llm-engine",
     demo: null,
     stack: ["C++17", "CUDA", "cuBLAS", "CMake", "Catch2", "Prometheus", "Docker", "Helm", "KEDA"],
@@ -216,44 +231,37 @@ const PROJECTS_RAW = [
       {
         step: "Model Loading",
         tech: "safetensors + tokenizer.json",
-        detail:
-          "Reads weights from safetensors and parses the tokenizer file directly, with every dimension taken from the model config. A second architecture, TinyLlama-1.1B, passes the same verification unchanged.",
+        detail: "Reads the weights and tokenizer files directly.",
       },
       {
         step: "Paged KV Cache",
         tech: "16-token blocks + block tables",
-        detail:
-          "Each sequence owns a table of fixed-size blocks drawn from a free list, so a prompt allocates only what it uses: 99.0% slot utilization against 54.8% for a contiguous allocator with a declared output cap on the same workload.",
+        detail: "Hands out memory in small blocks, so a prompt only takes what it uses.",
       },
       {
         step: "Continuous Batching",
         tech: "iteration-level scheduler",
-        detail:
-          "Finished sequences leave the batch on the step they finish and new ones join on the next, under a token budget. Long prompts are prefilled in chunks, and an admission watermark cuts preemption recompute waste from 17.1% to 4.7% of all token work.",
+        detail: "Lets requests join and leave a running batch at every step.",
       },
       {
         step: "Prefix Caching",
         tech: "chained block hashes",
-        detail:
-          "Full blocks are hashed together with the previous block's hash and shared by refcount, so requests with the same system prompt skip its prefill. Unowned blocks sit in an LRU until memory pressure evicts them.",
+        detail: "Requests with the same opening share it. First token comes 14.4x sooner on a shared system prompt.",
       },
       {
         step: "CUDA Backend",
         tech: "hand-written kernels + cuBLAS",
-        detail:
-          "Activations stay on the device for the whole forward pass. The paged attention kernel walks the block table directly, and a test fragments the table on purpose so a kernel that computes slots arithmetically cannot pass. Sharing each K/V read across a grouped-query attention group made the attention kernel 1.62x faster.",
+        detail: "Keeps the whole forward pass on the GPU, checked against the CPU version.",
       },
       {
         step: "Streaming API",
         tech: "OpenAI-compatible SSE",
-        detail:
-          "Serves /v1/completions and /v1/chat/completions with streaming, so any OpenAI client works. Past a queue-depth limit it returns 429 with Retry-After, and SIGTERM flips readiness to 503, finishes in-flight sequences, then exits.",
+        detail: "Works with any OpenAI client, and says so when it's too busy.",
       },
       {
         step: "Deploy & Metrics",
         tech: "Prometheus + Helm + KEDA",
-        detail:
-          "Exports queue depth, KV block usage, prefix hit ratio, TTFT and inter-token latency. The Helm chart requests one GPU per pod and a KEDA ScaledObject scales on queue depth; CI fails if a dashboard panel references a metric the server does not expose.",
+        detail: "Exports live metrics and scales on how long the queue is.",
       },
     ],
     sampleOutput: {
@@ -271,10 +279,9 @@ const PROJECTS_RAW = [
   {
     slug: "dothraki-asr",
     name: "Dothraki ASR",
-    short: "Speech recognition for a fictional language with no training data.",
-    tagline: "Zero-shot ASR for a constructed language with zero training data; phoneme matching against the Dothraki lexicon.",
+    short: "Speech recognition for a language invented for Game of Thrones.",
     description:
-      "Dothraki was invented by linguist David J. Peterson for HBO's Game of Thrones. It has a documented phonology and a 4,000-word lexicon, but zero representation in any ASR training set. This project tests whether multilingual Whisper can produce useful output when run zero-shot on Dothraki audio, and whether that output can be mapped back to real Dothraki words via phoneme matching.",
+      "Dothraki has a 4,000-word dictionary and no speech data to train on. So I let Whisper mishear it, then matched the sounds of its nonsense to real Dothraki words. It hears \"hash ya dot rat check\" and works back to \"Hash yer dothrae chek?\", or \"Are you riding well?\"",
     github: "https://github.com/AarnavNoble/dothraki-asr",
     demo: null,
     stack: ["Python", "mlx-whisper", "Demucs", "espeak-ng", "gruut", "Next.js", "wavesurfer.js"],
@@ -282,27 +289,27 @@ const PROJECTS_RAW = [
       {
         step: "Vocal Isolation",
         tech: "Demucs",
-        detail: "Game of Thrones scenes mix Dothraki dialogue with film score and SFX. Demucs separates the vocal stem from the audio before anything else runs.",
+        detail: "Strips the music and sound effects out of the scene.",
       },
       {
         step: "Zero-Shot ASR",
         tech: "mlx-whisper",
-        detail: "Whisper (Apple Silicon optimized) transcribes the isolated vocal. It has never seen Dothraki; the output is phonetically plausible English/gibberish that approximates what it hears.",
+        detail: "Writes down what it thinks it heard, having never heard Dothraki.",
       },
       {
         step: "IPA Conversion",
         tech: "espeak-ng + gruut",
-        detail: "The Whisper output is converted to International Phonetic Alphabet. This decouples the matching step from Whisper's specific romanization choices.",
+        detail: "Turns that guess into phonetic symbols, so spelling stops mattering.",
       },
       {
         step: "Phoneme Matching",
         tech: "custom engine",
-        detail: "The IPA sequence is matched against a phonemicized Dothraki lexicon using edit distance with language-specific substitution costs. Returns candidate Dothraki words per phrase segment.",
+        detail: "Finds the Dothraki words that sound closest.",
       },
       {
         step: "Translation",
         tech: "lexicon lookup",
-        detail: "Matched Dothraki words are looked up in the Peterson lexicon to produce an English gloss.",
+        detail: "Looks the words up in the Dothraki dictionary.",
       },
     ],
     sampleOutput: {
@@ -320,15 +327,14 @@ const PROJECTS_RAW = [
   {
     slug: "vestige",
     name: "Vestige",
-    short: "Turns production AI agent failures into free, deterministic CI tests.",
-    tagline: "Observability and eval platform for production AI agents: replays real failures as deterministic CI tests, at zero model API cost.",
+    short: "Records everything an AI agent does, so a bad run can be replayed and kept as a test.",
     highlights: [
-      "Go ingest takes 30K+ agent spans/sec and lost none of them through a ClickHouse outage",
-      "Replays a 50-span agent failure from recorded fixtures in under 5s, with zero model calls",
-      "Gates PRs on replayed regression tests in a no-network sandbox, with a 100-pair test proving tenants stay isolated",
+      "30K+ spans a second, and none lost when ClickHouse went down",
+      "A 50-span failure replays in under 5 seconds",
+      "Zero model calls per replay",
     ],
     description:
-      "Production AI agents fail in ways unit tests don't catch: a prompt edit changes tone, a tool call returns something unexpected, and nobody notices until a customer does. Vestige instruments every LLM call, tool call, and transitive HTTP request in an agent run via OpenTelemetry, then lets you promote any recorded run into a regression test. Replay reconstructs that failure from content-hashed fixtures instead of live model calls, so a full test suite re-run costs nothing and never touches a real provider. Replays run in a Docker sandbox with no network, a read-only filesystem, and none of the worker's credentials. A GitHub Actions gate runs this on every pull request and blocks the merge on regression, and when an output changes, an LLM judge tells the reviewer whether it is a rewording or a real difference without ever passing the test itself.",
+      "Agents fail quietly. Someone edits a prompt, a reply changes, and nobody notices until a customer does. A friend and I built Vestige to record every model and tool call, so a failed run can be replayed exactly, with no live model and no cost. The next change that breaks it fails a test before it merges.",
     github: null,
     demo: "https://vestigeapp.vercel.app/",
     stack: ["Python", "Go", "TypeScript", "Next.js", "OpenTelemetry", "ClickHouse", "PostgreSQL", "Docker"],
@@ -336,32 +342,27 @@ const PROJECTS_RAW = [
       {
         step: "Capture",
         tech: "OpenTelemetry SDK",
-        detail:
-          "Auto-instruments OpenAI and Anthropic calls via OTel GenAI semantic conventions and patches httpx/requests at the transport layer to capture every hidden HTTP call inside a tool function, the signal that makes replay possible at all.",
+        detail: "Records every model call, tool call and hidden HTTP request.",
       },
       {
         step: "Ingest",
         tech: "Go + ClickHouse",
-        detail:
-          "A Go OTLP receiver normalizes spans and writes them to a ClickHouse schema partitioned by day and ordered by trace for fast single-trace reads. Concurrent requests share grouped inserts, which about doubles throughput at 32 senders (roughly 30,000 spans/sec on a laptop). A write-ahead log covers database outages: stopping ClickHouse for 15 seconds mid-run lost none of 229,800 acknowledged spans.",
+        detail: "A Go service batches spans into ClickHouse, with a write-ahead log to ride out outages.",
       },
       {
         step: "Promote",
         tech: "content-hashed fixtures",
-        detail:
-          "Any recorded trace can be frozen into a regression test. Every external request/response pair captured during that run is content-hashed and stored, forming a deterministic manifest keyed by request hash.",
+        detail: "Freezes any recorded run into a test, with each response saved by hash.",
       },
       {
         step: "Replay",
         tech: "pg-boss worker + Docker sandbox",
-        detail:
-          "A Postgres-backed job re-runs the agent with the same code path, but every outbound call is intercepted and served from the recorded fixture by hash instead of hitting a real model. The agent runs in a container with no network and a read-only filesystem; the worker mounts the fixtures in and forwards the spans it buffered to disk. Zero LLM calls, zero cost.",
+        detail: "Runs the agent again in a sandbox with no network, fed only the saved responses.",
       },
       {
         step: "Diff & gate",
         tech: "GitHub Actions + LLM judge",
-        detail:
-          "The replayed output is canonicalized and compared to the original by hash, with a token-level diff for the reviewer. A GitHub App posts a check on every pull request and blocks the merge if any promoted test regresses. The judge only explains a change; it never turns a failure into a pass.",
+        detail: "Blocks the pull request if a test regresses. An LLM judge explains the change but never passes it.",
       },
     ],
     sampleOutput: {
@@ -379,10 +380,9 @@ const PROJECTS_RAW = [
   {
     slug: "flame-forecaster",
     name: "Flame Forecaster",
-    short: "Predicts how much of Alberta a wildfire will burn.",
-    tagline: "Wildfire severity prediction for Alberta, built with a 4-person team for an Ernst & Young hackathon.",
+    short: "Predicts how much land an Alberta wildfire will burn.",
     description:
-      "Alberta wildfire records (fire location, cause, weather, spread rate, ~22,900 rows) broken down by FSA region to find the areas most vulnerable to severe fires, then modeled to predict final burned area. Linear and ridge regression collapsed on this data (R² = -0.14, essentially no signal); the team swept SVR, Random Forest, and Kernel Ridge before landing on a tuned XGBoost regressor validated with repeated k-fold cross-validation, cutting mean squared error by roughly 97% over the linear baseline.",
+      "Four of us built this for an Ernst & Young hackathon, using about 22,900 Alberta fire records. Linear models did worse than guessing the average, so we worked through the alternatives until a tuned XGBoost model cut mean squared error by about 97%.",
     github: "https://github.com/pandya-aditya/Flame_Forecaster",
     demo: null,
     stack: ["Python", "pandas", "NumPy", "scikit-learn", "XGBoost", "seaborn"],
@@ -390,32 +390,27 @@ const PROJECTS_RAW = [
       {
         step: "Data Cleaning",
         tech: "pandas + z-score filtering",
-        detail:
-          "~22,900 Alberta wildfire records: geography, cause, weather, and spread data. Rows more than 2 standard deviations from the mean on any numeric feature are dropped before modeling.",
+        detail: "Drops the extreme outliers from about 22,900 fire records.",
       },
       {
         step: "Regional Analysis",
         tech: "pandas + seaborn",
-        detail:
-          "Heatmaps and stacked bar charts break down fire count and size class by FSA region, cause, and origin, weighted by population, to surface the regions most vulnerable to severe fires.",
+        detail: "Maps which regions are most exposed to severe fires.",
       },
       {
         step: "Feature Engineering",
         tech: "NumPy + datetime",
-        detail:
-          "Derives total burn duration (extinguish time minus start time) and fire spread rate as the primary predictors of final fire size.",
+        detail: "Works out how long each fire burned and how fast it spread.",
       },
       {
         step: "Model Benchmarking",
         tech: "scikit-learn",
-        detail:
-          "Linear and ridge regression collapse on this data (R² = -0.14). The team swept SVR, Random Forest, and Kernel Ridge, cutting MSE by roughly 97% over the linear baseline.",
+        detail: "Compares linear models, SVR, Random Forest and Kernel Ridge.",
       },
       {
         step: "Final Model",
         tech: "XGBoost",
-        detail:
-          "An XGBRegressor tuned via repeated k-fold cross-validation (6 folds × 3 repeats) predicts final burned area from spread rate and duration.",
+        detail: "Predicts the final burned area from spread rate and duration.",
       },
     ],
     sampleOutput: {
@@ -432,15 +427,14 @@ const PROJECTS_RAW = [
   {
     slug: "oeb-rate-case-agent",
     name: "OEB Rate-Case Agent",
-    short: "Answers questions about Ontario energy rate cases and cites the exact filing page.",
-    tagline: "Research agent over Ontario Energy Board rate-case filings: every claim links to the page it came from, and is checked against the pages the agent actually read.",
+    short: "Ask why Ontario power rates are going up, and get the exact page that explains it.",
     highlights: [
-      "Ingests two full rate cases, 340 PDFs and 41,867 pages from Toronto Hydro and Hydro One, through a Temporal workflow into Postgres + pgvector",
-      "On 470 questions taken from the utility's own interrogatory responses, the cited section is in the top 5 for 68% of questions against 16% for random chunks",
-      "On 20 held-out questions the agent cited the section the utility itself cited for 18, and made 0 citations to pages it never retrieved",
+      "18 of 20 held-out answers cited the same section the utility did",
+      "0 citations to pages it never opened",
+      "Right section in the top 5 for 68% of questions, against 16% by chance",
     ],
     description:
-      "A single rate case is hundreds of PDFs and tens of thousands of pages: pre-filed evidence, interrogatories from intervenors and OEB staff, the utility's responses, settlements and decisions. Answering \"what is the utility proposing and why\" means finding the right exhibit, tab, schedule and page and quoting it exactly. This project ingests whole cases, retrieves at page level, and answers with an agent that must cite pages it actually read or say the evidence isn't there. The eval takes its ground truth from the case itself: the utility's interrogatory responses point to the evidence that answers them, and a leakage control keeps those responses out of the index, since without it the answer is in the top 5 for 66% of questions. It runs locally, since it needs the ~1.2 GB of downloaded filings, Postgres, Temporal and a Claude login; the results, transcripts and a demo recording are committed to the repo.",
+      "When a utility wants to charge more, it files thousands of pages explaining why. I loaded two full cases, 41,867 pages in all, and built an agent that has to cite a page it actually opened or say the evidence isn't there. I graded it on questions the utility had already answered on the record.",
     github: "https://github.com/AarnavNoble/oeb-rate-case-agent",
     demo: null,
     stack: ["Python", "Temporal", "PostgreSQL", "pgvector", "FastAPI", "MCP", "Claude Code", "sentence-transformers", "PyMuPDF", "Next.js"],
@@ -448,44 +442,37 @@ const PROJECTS_RAW = [
       {
         step: "Crawl",
         tech: "OEB RDS JSON API",
-        detail:
-          "Lists each case through the regulator's document search API and downloads every record through one polite fetcher: at most one request every 1.1 s per host, every response cached on disk. RDS silently truncates large files by exactly 80 KiB, so files are fetched in 8 MiB ranges and the total must match the size the server reports.",
+        detail: "Downloads every filing politely, and catches the ones the regulator's site silently cuts short.",
       },
       {
         step: "Ingestion",
         tech: "Temporal workflows",
-        detail:
-          "One child workflow per document runs download, parse and chunk, then embed. Each activity is idempotent, so re-running a case skips finished documents, and network-bound and CPU-bound work run on separate task queues so a slow download never blocks parsing.",
+        detail: "Runs one workflow per document, so a crash or re-run skips whatever is already done.",
       },
       {
         step: "Parse & Chunk",
         tech: "PyMuPDF + pdfplumber",
-        detail:
-          "Extracts text per page and turns each page's header block (Exhibit / Tab / Schedule / Page) into its citation. Chunks follow headings, target 500–800 tokens, never cross an exhibit boundary, and keep their page range; embeddings use bge-small locally.",
+        detail: "Splits pages by heading and turns each page header into its citation.",
       },
       {
         step: "Retrieval",
         tech: "full-text · vector · hybrid (RRF)",
-        detail:
-          "Postgres full-text search, cosine search over pgvector, and reciprocal rank fusion of the two. Utilities re-file updated exhibits, so 16% of Toronto Hydro's chunks are verbatim copies; exact and near copies are collapsed so re-filings don't crowd out other passages.",
+        detail: "Combines keyword and vector search, and collapses the copies utilities re-file.",
       },
       {
         step: "Cited Agent",
         tech: "Claude Code headless + MCP",
-        detail:
-          "The agent's only tools come from an MCP server: search, fetch_page, and read-only SQL over two table views. Every claim must carry a citation token copied from a tool result, and tokens are checked against the pages the agent actually saw.",
+        detail: "Can only search, open pages and run read-only SQL. Every claim needs a citation.",
       },
       {
         step: "Figure Check",
         tech: "source panel",
-        detail:
-          "If none of a claim's figures appear on the cited page, the UI says so and checks the pages on either side. It caught off-by-page citations the citation check alone passed, such as p. 92 instead of p. 94 in Toronto Hydro's capital expenditure plan.",
+        detail: "Warns you when a claim's numbers aren't on the page it cites.",
       },
       {
         step: "Evaluation",
         tech: "interrogatory-based IR eval",
-        detail:
-          "470 labelled questions parsed from the utility's interrogatory responses, scored at section/schedule level against random-chunk and label-prior baselines. Retrieval runs on pre-filed evidence only, record locations are stripped from the questions, and an ablation shows what the leak would do.",
+        detail: "Tests on 470 real questions, with the utility's answers kept out of the index.",
       },
     ],
     sampleOutput: {
@@ -502,15 +489,14 @@ const PROJECTS_RAW = [
   {
     slug: "script-assignment",
     name: "Script Assignment",
-    short: "Gives each recording script to exactly one contributor and takes abandoned ones back on its own.",
-    tagline: "Hands each audio-recording script to exactly one contributor at a time with Postgres leases and fencing tokens, recovers abandoned scripts by expiry, and checks each take against its script.",
+    short: "Hands out recording scripts to hundreds of people without giving the same one out twice.",
     highlights: [
-      "0 scripts handed out twice across 7,267 leases while 300 simulated contributors closed tabs, refreshed, opened second tabs and stalled",
-      "Handing out never-held scripts first cut contributor time lost to rejected late takes from ~93 to ~13 hours per 3 simulated hours",
-      "A local Whisper check rejects 90% of wrong readings and wrongly rejects 0.6% of correct ones; QA as a whole leaves 3% of takes for a person",
+      "0 scripts handed out twice across 7,267 leases",
+      "A local Whisper check catches 90% of wrong readings",
+      "Only 3% of takes need a person to listen",
     ],
     description:
-      "Contributors record scripted audio in the browser, and each script should get exactly one good recording, so while someone is recording a script nobody else may get it. But a browser can vanish at any moment without telling the server, so a held script has to come back on its own. Every claim is a lease with a fresh claim token, taken in one atomic FOR UPDATE SKIP LOCKED statement; the browser heartbeats to extend it, and expired leases count as free inside the claim query itself, so recovery never waits on a background job. The claim token is a fencing token: heartbeat, upload and submit all have to present it, so a stale tab can't touch a script that is now someone else's. After submit, QA workers check the audio and transcribe it with whisper.cpp to confirm the contributor read the right sentence, and an /ops page draws every recent lease as a timeline with heartbeat ticks and how each one ended.",
+      "Picture hundreds of people recording scripts in their browsers, any of whom can close the tab without a word. Here every script is on a 10-minute lease. Stop checking in and it goes back in the pile. Come back after someone else has taken it, and your old claim is refused. I tested it with 300 simulated contributors behaving badly.",
     github: "https://github.com/AarnavNoble/script-assignment",
     demo: null,
     stack: ["TypeScript", "Next.js", "PostgreSQL", "S3 / MinIO", "whisper.cpp", "Vitest", "Docker"],
@@ -518,38 +504,32 @@ const PROJECTS_RAW = [
       {
         step: "Claim",
         tech: "FOR UPDATE SKIP LOCKED",
-        detail:
-          "One atomic statement picks a free or expired script in the contributor's language and leases it with a new random token. SKIP LOCKED means concurrent claimers each take a different row instead of queueing on one. Never-held scripts go first, which gives a stalled contributor's expired script time to come back.",
+        detail: "One atomic Postgres query picks a free script, so two people never grab the same one.",
       },
       {
         step: "Heartbeat & Expiry",
         tech: "lease_expires_at + Postgres now()",
-        detail:
-          "The browser heartbeats every 30 s to extend a 10-minute lease. Tab-close events are unreliable, so lease expiry is the real guarantee; every time comparison uses the database clock, never the browser's.",
+        detail: "The browser checks in every 30 seconds. Miss enough and the lease runs out.",
       },
       {
         step: "Fencing",
         tech: "claim token",
-        detail:
-          "Heartbeat, upload URL and submit must present the token. A refresh or second tab gets the same script and token back; a contributor back from a long stall gets theirs revived if nobody took it, and is fenced off with a 409 if someone did.",
+        detail: "Each claim has its own token, so a stale tab can't touch a script that has moved on.",
       },
       {
         step: "Upload & Submit",
         tech: "presigned PUT + partial unique indexes",
-        detail:
-          "Audio goes straight to object storage, then submit copies it to a key no URL can write and marks the script submitted. Submit is idempotent per token, and the database itself enforces one claimed script per contributor and one live recording per script.",
+        detail: "Audio goes straight to storage, and submitting twice still makes one recording.",
       },
       {
         step: "Automatic QA",
         tech: "whisper.cpp + audio checks",
-        detail:
-          "Workers check length against the script's expected reading time, silence, level, clipping, padding, cut-off endings and duplicate audio, then compare a Whisper transcript with the script by character error rate. Clear passes and fails skip the human; borderline takes go to review.",
+        detail: "Checks the sound, then transcribes it to confirm the right sentence was read.",
       },
       {
         step: "Ops & Simulation",
         tech: "/ops lease timeline + 300-contributor sim",
-        detail:
-          "The ops view recomputes \"handed out twice\" from the audit log every 1.5 s and draws each script's leases with heartbeat ticks. The simulation drives the real HTTP API at 60x time with seven contributor behaviours, from tab vanishes to double submits.",
+        detail: "Shows every lease on a live timeline, and simulates a crowd at 60x speed.",
       },
     ],
     sampleOutput: {
@@ -566,15 +546,14 @@ const PROJECTS_RAW = [
   {
     slug: "interrupt-lab",
     name: "Interrupt Lab",
-    short: "A browser voice agent you can cut off mid-sentence.",
-    tagline: "A voice agent you can interrupt in the browser, with the whole conversation run through one pure state-machine reducer and every decision shown as it happens.",
+    short: "A voice agent you can cut off mid-sentence.",
     highlights: [
-      "Every event from the reply stream, the voice and the mic goes through one pure reducer that returns the next state, the effects to run, and a named transition",
-      "Keeps only the words you actually heard, so the next reply never builds on sentences that were cut off",
-      "A 300 ms noise gate tells a cough from an interrupt without stopping the voice, and each awkward event ordering has a named test",
+      "A cough doesn't count: 300 ms of sound and a real word, or the bot keeps talking",
+      "Remembers only the words you actually heard",
+      "No backend, no API key, and no mic needed",
     ],
     description:
-      "Barge-in is one of the hardest parts of a real-time voice agent: the first words of the interruption get dropped, the greeting replays, timestamps come from the wrong moment, or the bot remembers text the user never heard. Here the bot reads a multi-sentence reply aloud one streamed sentence at a time, and you can cut it off by speaking, typing, or pressing Interrupt. Events from three independent sources arrive late, out of order, and sometimes twice, so instead of reacting to each callback where it lands, every event goes through reduce(state, event). The browser code only translates callbacks into events and effects into API calls, the reducer never reads the clock or sets a timer itself, and a phase strip, event log and transcript show each decision live. There is no backend, LLM or API key; scripted scenarios fake the user's side so it runs without a microphone.",
+      "Talk over a voice bot and things get weird. It drops your first words, or remembers saying things you never heard. Interrupt Lab runs the whole conversation through one state machine, so every awkward ordering has a name and a test. Try it in the browser and watch each decision as it happens.",
     github: "https://github.com/AarnavNoble/interrupt-lab",
     demo: "https://interrupt-lab.netlify.app",
     stack: ["TypeScript", "Vite", "Vitest", "Web Speech API"],
@@ -582,32 +561,27 @@ const PROJECTS_RAW = [
       {
         step: "Events In",
         tech: "speech recognition + speechSynthesis",
-        detail:
-          "Adapters turn the streaming responder, the voice's word-boundary callbacks and the browser recognizer into plain events stamped with a time. Events sent while another is being handled are queued, so the reducer always sees one at a time.",
+        detail: "Turns everything from the mic, the voice and the reply into plain events, handled one at a time.",
       },
       {
         step: "Reducer",
         tech: "(state, event) → { state, effects, transition }",
-        detail:
-          "Five phases: idle, processing, bot_speaking, overlap and user_speaking. All decisions live in one file with no browser APIs, so every tricky ordering is a unit test written as a list of fake events.",
+        detail: "Makes every decision in one pure function, so tricky orderings are just unit tests.",
       },
       {
         step: "Overlap & Noise Gate",
         tech: "300 ms gate",
-        detail:
-          "Stopping speech isn't reversible, so sound over the bot enters overlap while the voice keeps talking. It becomes an interrupt only after 300 ms with a non-empty transcript; a cough or click drops back to bot_speaking with nothing to recover.",
+        detail: "Keeps the bot talking until it's sure you meant to interrupt.",
       },
       {
         step: "Interrupt",
         tech: "delivered-only history",
-        detail:
-          "The bot turn freezes at the characters the voice actually played, and only that delivered text goes into the next reply's history. The user turn is stamped at speech start, not when recognition finished, and words heard during overlap are buffered rather than dropped.",
+        detail: "Cuts the bot's memory at the last word it actually said.",
       },
       {
         step: "Stale Checks",
         tech: "turn ids",
-        detail:
-          "Every reply carries a turn id, and only the awaited reply or the active bot turn is accepted. Late chunks, the end event fired by cancelling the voice, and old noise-gate timers are all rejected, so a rapid double interrupt still yields one user turn and one reply.",
+        detail: "Throws out late events from replies that are already over.",
       },
     ],
     sampleOutput: {

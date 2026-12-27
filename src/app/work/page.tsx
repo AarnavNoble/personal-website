@@ -9,6 +9,11 @@ export const metadata: Metadata = { title: "Experience | Aarnav Noble" };
 
 // Keyed by company so the demos and tags follow the role, not its position.
 const ROLE_META: Record<string, { tag: string; domain: string; tags: string[]; Demo?: () => React.JSX.Element }> = {
+  "The Prompting Company": {
+    tag: "PROMPTING.LOG",
+    domain: "YC S25",
+    tags: [],
+  },
   AethexAI: {
     tag: "AETHEX.LOG",
     domain: "Voice AI infrastructure",
@@ -25,11 +30,6 @@ const ROLE_META: Record<string, { tag: string; domain: string; tags: string[]; D
     tag: "TTC.LOG",
     domain: "Fleet systems",
     tags: ["Network boot", "Bash", "Config as code"],
-  },
-  "UW Orbital": {
-    tag: "ORBITAL.LOG",
-    domain: "Embedded, aerospace",
-    tags: ["C", "FreeRTOS", "STM32", "MATLAB/Simulink", "I2C"],
   },
   "Ontario Chamber of Commerce": {
     tag: "OCC.LOG",
@@ -69,18 +69,24 @@ export default function Work() {
                 <h2>{r.company}</h2>
                 <p className="role-title">{r.role}</p>
                 <p className="role-place">{meta ? `${meta.domain}, ` : ""}{place(r.detail)}</p>
-                {meta && (
+                {meta && meta.tags.length > 0 && (
                   <ul className="chips" aria-label="Tools">
                     {meta.tags.map((t) => <li key={t}>{t}</li>)}
                   </ul>
                 )}
               </div>
               <div className="role-main">
-                <Window tag={meta?.tag ?? "ROLE.LOG"} title="shipped">
-                  <ul className="shipped">
-                    {r.bullets.map((b) => <li key={b}>{b}</li>)}
-                  </ul>
-                </Window>
+                {r.bullets.length === 0 ? (
+                  <Window tag={meta?.tag ?? "ROLE.LOG"} title="loading">
+                    <p className="role-soon"><span aria-hidden="true">👀</span> Soon.</p>
+                  </Window>
+                ) : (
+                  <Window tag={meta?.tag ?? "ROLE.LOG"} title="shipped">
+                    <ul className="shipped">
+                      {r.bullets.map((b) => <li key={b}>{b}</li>)}
+                    </ul>
+                  </Window>
+                )}
                 {meta?.Demo && <div className="demo"><meta.Demo /></div>}
               </div>
             </li>
@@ -94,7 +100,7 @@ export default function Work() {
           {OPEN_SOURCE.map((o) => (
             <Window key={o.project} tag={`${o.project.split(" ").pop()!.toUpperCase()}.PRS`}>
               <div className="win-body">
-                <p className="os-stats">{o.role} / {o.stats}</p>
+                <p className="os-stats">{o.role}</p>
                 <h3>{o.project}</h3>
                 <p className="win-tagline">{o.detail}.</p>
                 <div className="term">

@@ -15,7 +15,7 @@ export type Film = {
 
 export type FilmStats = { watched: number; rated: number; average: number; histogram: number[] };
 
-export const FILM_STATS: FilmStats | null = {"watched":405,"rated":403,"average":3.45,"histogram":[1,4,3,17,30,80,143,80,30,15]};
+export const FILM_STATS: FilmStats | null = {"watched":413,"rated":411,"average":3.45,"histogram":[1,4,3,17,29,83,146,82,31,15]};
 
 export const FILMS: Film[] = [
   {
@@ -137,6 +137,14 @@ export const FILMS: Film[] = [
     "date": "2023-12-22",
     "uri": "https://boxd.it/hTha",
     "poster": "/films/hTha.webp"
+  },
+  {
+    "title": "Moonlight",
+    "year": 2016,
+    "rating": 9,
+    "date": "2026-12-27",
+    "uri": "https://boxd.it/d6bE",
+    "poster": "/films/d6bE.webp"
   },
   {
     "title": "Spotlight",
